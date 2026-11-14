@@ -39,11 +39,11 @@ const __dirname = dirname(__filename);
 
 function printHelp() {
     console.log("Usage:");
-    console.log("  bun run src/red-ticket.js <markdown-file> <parent-id> --qa-field <field-id> [options]");
+    console.log("  bun run src/red-ticket.js <parent-id> <markdown-file> --qa-field <field-id> [options]");
     console.log("");
     console.log("Arguments:");
-    console.log("  <markdown-file>   Path to markdown ticket file");
     console.log("  <parent-id>       Parent ticket ID (numeric)");
+    console.log("  <markdown-file>   Path to markdown ticket file");
     console.log("");
     console.log("Required options:");
     console.log("  --qa-field <id>   Custom field ID for QA section");
@@ -111,7 +111,7 @@ async function main() {
     }
 
     if (positional.length < 2) {
-        console.error("❌ Missing arguments. Need <markdown-file> <parent-id>");
+        console.error("❌ Missing arguments. Need <parent-id> <markdown-file>");
         printHelp();
     }
 
@@ -120,7 +120,7 @@ async function main() {
         printHelp();
     }
 
-    const [markdownFile, parentIdStr] = positional;
+    const [parentIdStr, markdownFile] = positional;
     const parentId = parseInt(parentIdStr, 10);
 
     if (isNaN(parentId)) {
