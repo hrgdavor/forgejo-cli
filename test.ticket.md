@@ -1,4 +1,4 @@
-# 10430 - FE-102 — weight configuration UI
+# FE-102 — weight configuration UI
 Milestone: M01 — Implementation of process mode Type: Frontend Priority: Medium Status: New
 
 ## Description
