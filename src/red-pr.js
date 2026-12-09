@@ -15,7 +15,7 @@
 // Example:
 //   "redmine_ticket_types": { "Bug": "BUG", "Feature": "FEATURE", "Task": "TASK" }
 
-import { fail, info, ok } from "./utils.js";
+import { spawnSync } from "bun";
 import { truncateAtWordBoundary } from "./util/general/truncateAtWordBoundary.js";
 import { logActivity, hasPrActivityForTicketToday } from "./util/general/logActivity.js";
 import {
@@ -74,6 +74,11 @@ async function main() {
     const forgejoAvailable = await checkForgejoAvailability();
     if (!forgejoAvailable) {
         fail("Forgejo is not reachable - cannot create a Pull Request. Aborting.");
+    }
+    info("Fetching latest changes to verify git auth...");
+    const pull = spawnSync(["git", "fetch"], { stdio: ["pipe", "pipe", "pipe"] });
+    if (pull.exitCode !== 0) {
+        fail(`git pull failed: ${pull.stderr.toString().trim()}`);
     }
 
     const { pkg, defaultBaseBranch } = computeBranchConfig();

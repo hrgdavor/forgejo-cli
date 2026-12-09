@@ -121,7 +121,9 @@ async function alignPr(prNumber) {
         runGit(["branch", headRef, `origin/${headRef}`], "create local branch");
     }
 
-    info(`Checking out ${headRef}...`);
+    info(`Fetching all refs from origin...`);
+    spawnSync(["git", "fetch", "origin"], { stdio: ["pipe", "pipe", "pipe"] });
+    spawnSync(["git", "reset", "--hard", `origin/${headRef}`], { stdio: ["pipe", "pipe", "pipe"] });
     const checkout = spawnSync(["git", "checkout", headRef], { stdio: ["pipe", "pipe", "pipe"] });
     if (checkout.exitCode !== 0) {
         fail(`Failed to checkout ${headRef}: ${checkout.stderr.toString().trim()}`);
@@ -161,16 +163,16 @@ async function alignPr(prNumber) {
         return false;
     }
 
-    info(`Force-pushing ${headRef}...`);
-    const push = spawnSync(["git", "push", "--force-with-lease", "origin", headRef], { stdio: ["pipe", "pipe", "pipe"] });
+    info(`Pushing ${headRef}...`);
+    const push = spawnSync(["git", "push", "origin", headRef], { stdio: ["pipe", "pipe", "pipe"] });
     if (push.exitCode !== 0) {
         const pushErr = push.stderr.toString().trim();
         if (/permission|protected|fork/i.test(pushErr)) {
             console.error(`⚠️  Cannot push to "${headRef}" — this PR is from a fork or branch is protected.`);
             console.error(`   Please merge and push locally:`);
-            console.error(`   git checkout ${headRef} && git merge ${baseRef} --no-ff -Xignore-space-change -m "Merge branch '${baseRef}' into ${headRef}" && git push --force-with-lease origin ${headRef}`);
+            console.error(`   git checkout ${headRef} && git merge ${baseRef} --no-ff -Xignore-space-change -m "Merge branch '${baseRef}' into ${headRef}" && git push origin ${headRef}`);
         } else {
-            console.error(`❌ Force-push failed for PR #${prNumber}: ${pushErr}`);
+            console.error(`❌ Push failed for PR #${prNumber}: ${pushErr}`);
         }
         return false;
     }
