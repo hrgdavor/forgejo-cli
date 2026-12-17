@@ -25,6 +25,7 @@ import {
     prInfoText, appendRedminePrField, getRedmineConfig,
     checkForgejoAvailability, findPrForBranch, findOpenPrForTicket, checkoutBranch, hasUncommittedChanges
 } from "./red-utils.js";
+import { fail, info, ok } from "./utils.js";
 
 
 // - Help ────────────────────────────────────────────────────────────────────
